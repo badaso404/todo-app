@@ -1,14 +1,35 @@
 <script setup>
 import { ref } from 'vue'
+
+const tasks = ref(['Learn Vue.js', 'Learn Next.js', 'Learn React.js'])
+const newTask = ref('')
+
+function addTask() {
+  if (newTask.value) {
+    tasks.value.unshift(newTask.value)
+    newTask.value = ''
+  }
+}
+
+function removeTask(index) {
+  tasks.value.splice(index, 1)
+}
 </script>
 
 <template>
   <main>
     <div class="container">
-      <input type="text" autofocus />
-      <div class="card-list">Text 1</div>
-      <div class="card-list">Text 2</div>
-      <div class="card-list">Text 3</div>
+      <input type="text" v-model="newTask" @keyup.enter="addTask()" autofocus />
+      <TransitionGroup name="list" appear @enter="enter">
+        <div
+          class="card-list"
+          v-for="task in tasks"
+          :key="task"
+          @click="removeTask(tasks.indexOf(task))"
+        >
+          {{ task }}
+        </div>
+      </TransitionGroup>
     </div>
   </main>
 </template>
@@ -36,5 +57,32 @@ import { ref } from 'vue'
   box-shadow: 1px 1px 10px rgb(0, 0, 0, 0.1);
   text-align: center;
   cursor: pointer;
+}
+
+.list-enter-from {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.list-enter-to {
+  opacity: 1;
+  transform: scale(1);
+}
+.list-enter-active {
+  transition: all 0.8s ease;
+}
+
+.list-leave-from {
+  opacity: 1;
+  transform: scale(1);
+}
+.list-leave-to {
+  opacity: 0;
+  transform: scale(0);
+}
+.list-leave-active {
+  transition: all 0.8s ease;
+}
+.list-move {
+  transition: all 0.8s ease;
 }
 </style>
